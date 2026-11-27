@@ -1,0 +1,49 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../src/Churn.php';
+
+use CustomerChurnReport\Churn;
+
+$opts = getopt('', ['file:', 'from:', 'to:', 'by:', 'help']);
+if (isset($opts['help']) || !isset($opts['file'], $opts['from'], $opts['to'])) {
+    fwrite(STDERR, "usage: churn-report --file customers.csv --from YYYY-MM-DD --to YYYY-MM-DD [--by segment,cohort,reason]\n");
+    exit(isset($opts['help']) ? 0 : 2);
+}
+foreach (['from', 'to'] as $k) {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $opts[$k])) {
+        fwrite(STDERR, "--$k must be YYYY-MM-DD\n");
+        exit(2);
+    }
+}
+if ($opts['to'] < $opts['from']) {
+    fwrite(STDERR, "--to is before --from\n");
+    exit(2);
+}
+$csv = @file_get_contents($opts['file']);
+if ($csv === false) {
+    fwrite(STDERR, "cannot read {$opts['file']}\n");
+    exit(2);
+}
+try {
+    $rows = Churn::parseCsv($csv);
+    $s = Churn::summary($rows, $opts['from'], $opts['to']);
+    echo "Period: {$opts['from']} to {$opts['to']}\n";
+    echo "Customers at start: {$s['start_customers']}, lost: {$s['lost_customers']}  -> customer churn " . Churn::pct($s['customer_churn']) . "\n";
+    echo 'Recurring revenue at start: ' . number_format($s['start_mrr'], 2) . ' a month, lost: ' . number_format($s['lost_mrr'], 2) . '  -> revenue churn ' . Churn::pct($s['revenue_churn']) . "\n";
+    echo Churn::verdict($s) . "\n";
+    foreach (array_filter(explode(',', (string)($opts['by'] ?? ''))) as $by) {
+        echo "\nBy $by\n";
+        foreach (Churn::breakdown($rows, $opts['from'], $opts['to'], $by) as $k => $g) {
+            if ($by === 'reason') {
+                echo sprintf("  %-28s lost %d customer(s), %s a month\n", $k, $g['lost_customers'], number_format($g['lost_mrr'], 2));
+            } else {
+                echo sprintf("  %-14s start %3d  lost %3d  customer churn %6s  revenue churn %6s\n", $k, $g['start_customers'], $g['lost_customers'], Churn::pct($g['customer_churn']), Churn::pct($g['revenue_churn']));
+            }
+        }
+    }
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
+    exit(2);
+}

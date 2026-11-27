@@ -1,0 +1,10 @@
+{
+  "name": "jaizendra-netizen/customer-churn-report",
+  "description": "Customer churn and revenue churn for a period from a customers CSV, split by segment, cohort and reason.",
+  "type": "project",
+  "license": "MIT",
+  "homepage": "https://www.onegtmlab.dev/glossary/churn-rate",
+  "require": { "php": ">=8.1" },
+  "bin": ["bin/churn-report"],
+  "scripts": { "test": "php tests/run.php" }
+}
