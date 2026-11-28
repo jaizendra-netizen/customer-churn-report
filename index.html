@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>customer-churn-report | OneGTMLab</title>
+<meta name="description" content="PHP CLI: customer churn and revenue churn for a period from a customers CSV, split by segment, cohort and reason.">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">customer-churn-report</h1>
+<p dir="auto">A small PHP command-line tool (PHP 8.1 or later, no dependencies) for the definition on the GTM glossary page<br>
+<a href="https://www.onegtmlab.dev/glossary/churn-rate">What Is Churn Rate? Definition and Formula</a>.</p>
+<p dir="auto">The page defines churn rate as the percentage of customers, or of recurring revenue, a company loses over a period through cancellations or<br>
+non-renewals. It separates customer churn (lost accounts) from revenue churn (lost recurring revenue), notes that the two can differ when large and<br>
+small customers leave at different rates, gives the common formula (customers lost during a period divided by customers at its start), and says teams<br>
+look at churn by segment, cohort and reason. This tool does exactly that from a CSV. The page was read on <strong>28 Nov 2026</strong>.</p>
+<h2 dir="auto">What it does</h2>
+<p dir="auto">Input is a CSV with the columns <code class="notranslate">customer_id, segment, start_date, cancel_date, cancel_reason, mrr</code> (dates as <code class="notranslate">YYYY-MM-DD</code>, an empty<br>
+<code class="notranslate">cancel_date</code> means still a customer). For a period it prints:</p>
+<ul dir="auto">
+<li>customers at the start, customers lost, <strong>customer churn</strong> (lost divided by customers at the start);</li>
+<li>recurring revenue at the start, recurring revenue lost, <strong>revenue churn</strong>;</li>
+<li>a plain sentence saying whether the leavers were smaller or larger than the average customer;</li>
+<li>optional breakdowns <code class="notranslate">--by segment</code>, <code class="notranslate">--by cohort</code> (start quarter) and <code class="notranslate">--by reason</code>.</li>
+</ul>
+<p dir="auto">Choices the page does not spell out, so they are this tool's own: "at the start" means started before the first day and not cancelled before it;<br>
+customers who start inside the period are left out of the denominator; a cancel date on or before the last day counts as lost; with no customers at<br>
+the start the churn is "n/a", not 0.</p>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">php bin/churn-report --file examples/customers.csv --from 2026-01-01 --to 2026-03-31 --by segment,reason,cohort</pre></div>
+<h2 dir="auto">Test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">php tests/run.php
+sh examples/run.sh</pre></div>
+<p dir="auto">The tests rebuild the page's own example (400 customers at the start, 20 cancel, 5 percent customer churn, with small leavers so revenue churn is<br>
+lower), then check the edge cases above and the CSV validation. Everything in <code class="notranslate">examples/customers.csv</code> is made-up data. MIT licensed.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/customer-churn-report">github.com/jaizendra-netizen/customer-churn-report</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>

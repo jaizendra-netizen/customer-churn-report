@@ -1,0 +1,10 @@
+{
+  "name": "customer-churn-report",
+  "description": "PHP CLI: customer churn and revenue churn for a period from a customers CSV, split by segment, cohort and reason.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
